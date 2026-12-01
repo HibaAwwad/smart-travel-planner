@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test the sights</title>
+
+  
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/attractions.css">
+  
+</head>
+<body>
+  <main class="at-section at-test-page">
+  <h1 id="attractions-title">Tourist Attractions</h1>
+
+  <form id="attractions-form" class="at-form">
+    <label class="at-field" for="city">
+      Destination City
+      <input id="city" type="text" value="Istanbul" minlength="2" required>
+    </label>
+
+    <label class="at-field" for="api-key">
+      OpenTripMap Key
+      <input id="api-key" type="password" autocomplete="off" required>
+    </label>
+
+    <button id="load-button" class="at-button" type="submit">
+      Show Attractions
+    </button>
+  </form>
+
+  <label class="at-field at-filter" for="interest">
+    Filter by Interest
+    <select id="interest" disabled>
+      <option value="all">All Attractions</option>
+      <option value="historic">Historic Sites</option>
+      <option value="natural">Nature</option>
+      <option value="museums">Museums</option>
+      <option value="amusements">Amusements</option>
+    </select>
+  </label>
+
+  <p id="status" class="at-status" role="status"></p>
+  <div id="map" class="at-map" aria-label="Map of tourist attractions"></div>
+  <ul id="attractions" class="at-list"></ul>
+</main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/mockData.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/destination.js"></script>
+  <script src="js/attractions.js"></script>
+
+  <script>
+    (() => {
+      const form = document.querySelector("#attractions-form");
+      const cityInput = document.querySelector("#city");
+      const keyInput = document.querySelector("#api-key");
+      const loadButton = document.querySelector("#load-button");
+      const interest = document.querySelector("#interest");
+      const title = document.querySelector("#attractions-title");
+      const status = document.querySelector("#status");
+      const list = document.querySelector("#attractions");
+
+      const map = L.map("map").setView([41.0082, 28.9784], 13);
+
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+
+      const markers = L.layerGroup().addTo(map);
+      let places = [];
+
+      function updateView() {
+        const visiblePlaces = filterAttractions(places, interest.value);
+        renderAttractions(visiblePlaces, list, markers, keyInput.value.trim());
+
+        if (visiblePlaces.length === 0) {
+          status.textContent = "No attractions found for this selection.";
+          return;
+        }
+
+        status.textContent = `Attractions shown: ${visiblePlaces.length}`;
+      }
+
+      interest.addEventListener("change", updateView);
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const city = cityInput.value.trim();
+        const apiKey = keyInput.value.trim();
+
+        if (city.length < 2) {
+          status.textContent = "Please enter a city name.";
+          return;
+        }
+
+        if (!apiKey) {
+          status.textContent = "Please enter your OpenTripMap key.";
+          return;
+        }
+
+        loadButton.disabled = true;
+        interest.disabled = true;
+        interest.value = "all";
+        title.textContent = "Tourist Attractions";
+        status.textContent = "Looking up the destination…";
+        places = [];
+        renderAttractions(places, list, markers);
+
+        try {
+          // The test page uses today's date for Hiba's destination function.
+          const { min: today } = getForecastDateRange();
+          const destination = await getDestinationData(city, today);
+          const { latitude, longitude } = destination;
+
+          map.setView([latitude, longitude], 13);
+          title.textContent = `Tourist Attractions in ${destination.city}`;
+          status.textContent = "Loading attractions…";
+
+          places = await fetchAttractions({ latitude, longitude, apiKey });
+          interest.disabled = places.length === 0;
+          updateView();
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          loadButton.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
