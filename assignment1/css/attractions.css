@@ -1,0 +1,148 @@
+/* Attractions & Map — Student 3 */
+
+.at-section {
+  --at-accent: #1f6feb;
+  --at-bg: #ffffff;
+  --at-muted: #5b6573;
+  --at-border: #e3e8ef;
+
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1c2330;
+}
+
+.at-test-page {
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+.at-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.at-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--at-muted);
+  font-size: 14px;
+}
+
+.at-field input,
+.at-field select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--at-border);
+  border-radius: 8px;
+  background: var(--at-bg);
+  color: #1c2330;
+  font: inherit;
+  font-size: 15px;
+}
+
+.at-field input:focus,
+.at-field select:focus {
+  outline: 2px solid var(--at-accent);
+  border-color: transparent;
+}
+
+.at-button {
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--at-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.at-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.at-filter {
+  max-width: 240px;
+}
+
+.at-status {
+  margin: 10px 0;
+  color: var(--at-muted);
+  font-size: 14px;
+}
+
+.at-map {
+  height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--at-border);
+  border-radius: 12px;
+}
+
+.at-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-list > li {
+  padding: 18px;
+  border: 1px solid var(--at-border);
+  border-radius: 12px;
+  background: var(--at-bg);
+  overflow-wrap: anywhere;
+}
+
+.at-list strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.at-list p {
+  margin: 0;
+  color: var(--at-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .at-form {
+    grid-template-columns: 1fr;
+  }
+
+  .at-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .at-list {
+    grid-template-columns: 1fr;
+  }
+
+  .at-map {
+    height: 300px;
+  }
+}
+
+.at-details-button {
+  margin-top: 12px;
+}
+
+.at-details img {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 12px 0 8px;
+}
