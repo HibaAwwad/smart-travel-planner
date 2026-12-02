@@ -19,10 +19,12 @@
 
 const CONFIG = {
   REST_COUNTRIES_API_KEY: "rc_live_2eb5d0ca3fc04a1dbfffd38ed5591045",
+  OPENTRIPMAP_API_KEY: "5ae2e3f221c38a28845f05b6ae9405d570b375da756e44090198d166",
 
   REST_COUNTRIES_BASE: "https://api.restcountries.com/countries/v5",
   GEOCODING_BASE: "https://geocoding-api.open-meteo.com/v1/search",
   FORECAST_BASE: "https://api.open-meteo.com/v1/forecast",
+  FRANKFURTER_BASE: "https://api.frankfurter.dev/v2",
 
   // Open-Meteo gives up to 16 forecast days (today + 15)
   MAX_FORECAST_DAYS: 16,

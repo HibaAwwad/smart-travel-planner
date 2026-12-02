@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Travel Planner — Curated Trip Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/destination.css">
+  <link rel="stylesheet" href="css/attractions.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="stp-shell">
+    <!-- Left Sidebar Navigation (Desktop) / Compact Header Nav (Mobile) -->
+    <aside class="stp-sidebar" aria-label="Dashboard navigation">
+      <div class="stp-brand">
+        <span class="stp-brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <strong class="stp-brand-title">Smart Travel</strong>
+          <span class="stp-brand-sub">Curated Trip Planner</span>
+        </div>
+      </div>
+
+      <nav class="stp-nav" aria-label="Dashboard sections">
+        <a class="stp-nav-link is-active" href="#planner-top" data-nav="planner-top">
+          <span class="stp-nav-icon" aria-hidden="true">🧭</span>
+          <span>Trip Planner</span>
+        </a>
+        <a class="stp-nav-link" href="#hero-section" data-nav="hero-section">
+          <span class="stp-nav-icon" aria-hidden="true">🌄</span>
+          <span>Destination Hero</span>
+        </a>
+        <a class="stp-nav-link" href="#destination-section" data-nav="destination-section">
+          <span class="stp-nav-icon" aria-hidden="true">🌤️</span>
+          <span>Country &amp; Weather</span>
+        </a>
+        <a class="stp-nav-link" href="#budget-section" data-nav="budget-section">
+          <span class="stp-nav-icon" aria-hidden="true">💱</span>
+          <span>Budget &amp; Currency</span>
+        </a>
+        <a class="stp-nav-link" href="#attractions-section" data-nav="attractions-section">
+          <span class="stp-nav-icon" aria-hidden="true">🗺️</span>
+          <span>Attractions &amp; Map</span>
+        </a>
+      </nav>
+
+      <div class="stp-sidebar-footer">
+        <button id="sidebar-favorites-btn" class="stp-fav-summary" type="button">
+          <span>♥ Saved Attractions</span>
+          <strong id="favorites-count-badge">0</strong>
+        </button>
+        <p class="stp-api-caption">
+          Powered by Open-Meteo, REST Countries, Frankfurter, OpenTripMap &amp; Wikimedia.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="stp-main">
+      <header id="planner-top" class="stp-top-header">
+        <div class="stp-top-copy">
+          <span class="stp-eyebrow">Editorial Travel Intelligence</span>
+          <h1>Design your next journey in one place.</h1>
+          <p class="stp-subtitle">
+            Real-time weather forecasts, live currency conversion, interactive maps, and landmark photography tailored to your trip.
+          </p>
+        </div>
+
+        <div class="stp-quick-picks" aria-label="Popular destinations">
+          <span class="stp-quick-label">Try a destination:</span>
+          <button type="button" class="stp-chip" data-city="Istanbul">Istanbul</button>
+          <button type="button" class="stp-chip" data-city="Paris">Paris</button>
+          <button type="button" class="stp-chip" data-city="Tokyo">Tokyo</button>
+          <button type="button" class="stp-chip" data-city="Rome">Rome</button>
+          <button type="button" class="stp-chip" data-city="Cairo">Cairo</button>
+        </div>
+      </header>
+
+      <!-- Unified Trip Planner Form Card -->
+      <section class="stp-planner-card" aria-label="Trip planning form">
+        <form id="trip-form" novalidate>
+          <div class="stp-form-grid">
+            <label class="stp-field stp-field-wide" for="dw-city">
+              <span class="stp-field-label">Destination city</span>
+              <input
+                id="dw-city"
+                type="text"
+                list="dw-city-list"
+                placeholder="Where are you heading? e.g. Istanbul, Paris, Tokyo"
+                autocomplete="off"
+                required
+              >
+              <datalist id="dw-city-list"></datalist>
+            </label>
+
+            <label class="stp-field" for="dw-date">
+              <span class="stp-field-label">Travel date</span>
+              <input id="dw-date" type="date" required>
+              <span class="stp-field-hint">Forecast covers next 16 days</span>
+            </label>
+
+            <label class="stp-field" for="budget-amount">
+              <span class="stp-field-label">Travel budget</span>
+              <input
+                id="budget-amount"
+                type="number"
+                min="0.01"
+                step="any"
+                placeholder="e.g. 1000"
+                required
+              >
+            </label>
+
+            <label class="stp-field" for="budget-currency">
+              <span class="stp-field-label">Budget currency</span>
+              <select id="budget-currency" required>
+                <option value="USD">USD — United States Dollar</option>
+                <option value="EUR">EUR — Euro</option>
+                <option value="GBP">GBP — British Pound</option>
+                <option value="TRY">TRY — Turkish Lira</option>
+                <option value="JOD">JOD — Jordanian Dinar</option>
+                <option value="ILS">ILS — Israeli New Shekel</option>
+              </select>
+            </label>
+
+            <label class="stp-field" for="trip-interest">
+              <span class="stp-field-label">Travel interest</span>
+              <select id="trip-interest">
+                <option value="all">All Attractions</option>
+                <option value="historic">Historic Sites</option>
+                <option value="natural">Nature</option>
+                <option value="museums">Museums</option>
+                <option value="amusements">Amusements</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="stp-form-actions">
+            <button id="plan-submit" class="stp-submit-btn" type="submit">
+              <span>Plan My Trip</span>
+              <span class="stp-btn-arrow" aria-hidden="true">→</span>
+            </button>
+            <p id="form-status" class="stp-banner" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- Pre-Search Welcome Showcase -->
+      <section id="welcome-state" class="stp-welcome" aria-label="Getting started">
+        <div class="stp-welcome-grid">
+          <div class="stp-welcome-card">
+            <span class="stp-welcome-icon">🌍</span>
+            <h3>Country &amp; Forecast</h3>
+            <p>Instant country profile, flag, local currency, and a 16-day Open-Meteo outlook.</p>
+          </div>
+          <div class="stp-welcome-card">
+            <span class="stp-welcome-icon">📊</span>
+            <h3>Live Budget Split</h3>
+            <p>Automatic Frankfurter conversion into local currency with visual category breakdown.</p>
+          </div>
+          <div class="stp-welcome-card">
+            <span class="stp-welcome-icon">📸</span>
+            <h3>Landmarks &amp; Map</h3>
+            <p>Real destination photography, interactive Leaflet pins, interest filters, and favorites.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Integrated Dashboard -->
+      <div id="dashboard" class="stp-dashboard" hidden>
+        <!-- Destination Hero Showcase -->
+        <section id="hero-section" class="stp-hero-section stp-reveal" aria-label="Destination overview">
+          <div id="destination-hero" class="stp-hero-card">
+            <div class="stp-hero-media" id="hero-media"></div>
+            <div class="stp-hero-scrim"></div>
+            <div class="stp-hero-content">
+              <div class="stp-hero-top">
+                <span id="hero-badge" class="stp-hero-pill">Destination Spotlight</span>
+                <span id="hero-date-pill" class="stp-hero-pill stp-hero-pill-soft"></span>
+              </div>
+              <div class="stp-hero-headline">
+                <div id="hero-flag-wrap" class="stp-hero-flag"></div>
+                <div>
+                  <h2 id="hero-title">—</h2>
+                  <p id="hero-subtitle" class="stp-hero-subtitle">—</p>
+                </div>
+              </div>
+              <p id="hero-extract" class="stp-hero-extract"></p>
+
+              <div class="stp-hero-kpis">
+                <div class="stp-kpi">
+                  <span class="stp-kpi-label">Weather</span>
+                  <strong id="kpi-weather" class="stp-kpi-val">—</strong>
+                </div>
+                <div class="stp-kpi">
+                  <span class="stp-kpi-label">Local Budget</span>
+                  <strong id="kpi-budget" class="stp-kpi-val">—</strong>
+                </div>
+                <div class="stp-kpi">
+                  <span class="stp-kpi-label">Exchange Rate</span>
+                  <strong id="kpi-rate" class="stp-kpi-val">—</strong>
+                </div>
+                <div class="stp-kpi">
+                  <span class="stp-kpi-label">Nearby Sights</span>
+                  <strong id="kpi-sights" class="stp-kpi-val">—</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Landmark Photo Highlights Strip -->
+          <div id="landmark-highlights" class="stp-highlights" hidden>
+            <div class="stp-highlights-head">
+              <h3>Famous Landmarks &amp; Photography Nearby</h3>
+              <span>Click any photo to focus on the map</span>
+            </div>
+            <div id="landmark-highlights-grid" class="stp-highlights-grid"></div>
+          </div>
+        </section>
+
+        <!-- Student 1: Destination & Weather -->
+        <section id="destination-section" class="dw-section stp-reveal" aria-labelledby="dest-heading">
+          <div class="stp-section-header">
+            <div>
+              <span class="stp-section-kicker">01 · Destination Profile</span>
+              <h2 id="dest-heading">Country Details &amp; Weather Outlook</h2>
+            </div>
+            <span class="stp-section-tag">Open-Meteo &amp; REST Countries</span>
+          </div>
+          <div class="dw-grid">
+            <div id="dw-destination"></div>
+            <div id="dw-weather"></div>
+          </div>
+        </section>
+
+        <!-- Student 2: Budget & Currency Conversion -->
+        <section id="budget-section" class="dw-section stp-reveal" aria-labelledby="budget-heading">
+          <div class="stp-section-header">
+            <div>
+              <span class="stp-section-kicker">02 · Financial Plan</span>
+              <h2 id="budget-heading">Budget &amp; Live Currency Conversion</h2>
+            </div>
+            <span class="stp-section-tag">Frankfurter Exchange Rates</span>
+          </div>
+          <div id="budget-output"></div>
+        </section>
+
+        <!-- Student 3: Tourist Attractions & Map -->
+        <section id="attractions-section" class="at-section stp-reveal" aria-labelledby="attractions-title">
+          <div class="stp-section-header">
+            <div>
+              <span class="stp-section-kicker">03 · Explore &amp; Navigate</span>
+              <h2 id="attractions-title">Tourist Attractions &amp; Interactive Map</h2>
+            </div>
+            <span class="stp-section-tag">OpenTripMap &amp; OpenStreetMap</span>
+          </div>
+
+          <div class="stp-attractions-card">
+            <div id="weather-activity-hint" class="stp-weather-hint" hidden></div>
+
+            <div class="stp-attractions-toolbar">
+              <div class="stp-filter-pills" role="group" aria-label="Filter attractions by category">
+                <button type="button" class="stp-pill is-active" data-filter="all">All</button>
+                <button type="button" class="stp-pill" data-filter="historic">Historic Sites</button>
+                <button type="button" class="stp-pill" data-filter="natural">Nature</button>
+                <button type="button" class="stp-pill" data-filter="museums">Museums</button>
+                <button type="button" class="stp-pill" data-filter="amusements">Amusements</button>
+                <button type="button" class="stp-pill stp-pill-fav" data-filter="favorites">
+                  ♥ Favorites (<span id="pill-fav-count">0</span>)
+                </button>
+              </div>
+
+              <label class="at-field at-filter stp-select-sync" for="interest">
+                Filter by Interest
+                <select id="interest" disabled>
+                  <option value="all">All Attractions</option>
+                  <option value="historic">Historic Sites</option>
+                  <option value="natural">Nature</option>
+                  <option value="museums">Museums</option>
+                  <option value="amusements">Amusements</option>
+                </select>
+              </label>
+            </div>
+
+            <p id="attractions-status" class="at-status" role="status" aria-live="polite"></p>
+            <div id="map" class="at-map" aria-label="Map of tourist attractions"></div>
+            <ul id="attractions" class="at-list"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Script load order: Leaflet -> Student 1 -> Student 2 -> Media -> Student 3 -> App Controller -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/mockData.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/destination.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/attractions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
