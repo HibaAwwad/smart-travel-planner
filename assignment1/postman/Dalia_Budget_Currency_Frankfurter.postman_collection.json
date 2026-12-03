@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "Smart Travel Planner - Dalia (Budget & Currency)",
+    "description": "Postman requests for Dalia's Budget & Currency part using the Frankfurter API. The requests demonstrate retrieving exchange rates and converting a travel budget. Dashboard presentation is handled by the frontend application; these requests test the currency service directly.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_currency",
+      "value": "USD"
+    },
+    {
+      "key": "target_currency",
+      "value": "TRY"
+    },
+    {
+      "key": "budget_amount",
+      "value": "100"
+    },
+    {
+      "key": "historical_date",
+      "value": "2026-11-01"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get latest exchange rates",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test('Response contains base currency and rates', function () {",
+              "  pm.expect(data).to.have.property('base');",
+              "  pm.expect(data).to.have.property('rates');",
+              "});",
+              "pm.test('Target currency rate is available', function () {",
+              "  pm.expect(data.rates).to.have.property(pm.collectionVariables.get('target_currency'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.frankfurter.dev/v1/latest?base={{base_currency}}&symbols={{target_currency}}",
+          "protocol": "https",
+          "host": [
+            "api",
+            "frankfurter",
+            "dev"
+          ],
+          "path": [
+            "v1",
+            "latest"
+          ],
+          "query": [
+            {
+              "key": "base",
+              "value": "{{base_currency}}",
+              "description": "Currency to convert from"
+            },
+            {
+              "key": "symbols",
+              "value": "{{target_currency}}",
+              "description": "Currency to retrieve the exchange rate for"
+            }
+          ]
+        },
+        "description": "Retrieves the latest available exchange rate from the selected base currency to the target currency."
+      }
+    },
+    {
+      "name": "2. Convert travel budget amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test('Response contains converted amount', function () {",
+              "  pm.expect(data).to.have.property('amount');",
+              "  pm.expect(data).to.have.property('rates');",
+              "  pm.expect(data.rates).to.have.property(pm.collectionVariables.get('target_currency'));",
+              "});",
+              "const currency = pm.collectionVariables.get('target_currency');",
+              "if (data.rates && data.rates[currency] !== undefined) {",
+              "  console.log('Converted budget:', data.rates[currency], currency);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.frankfurter.dev/v1/latest?amount={{budget_amount}}&from={{base_currency}}&to={{target_currency}}",
+          "protocol": "https",
+          "host": [
+            "api",
+            "frankfurter",
+            "dev"
+          ],
+          "path": [
+            "v1",
+            "latest"
+          ],
+          "query": [
+            {
+              "key": "amount",
+              "value": "{{budget_amount}}",
+              "description": "Amount of the travel budget"
+            },
+            {
+              "key": "from",
+              "value": "{{base_currency}}",
+              "description": "Original budget currency"
+            },
+            {
+              "key": "to",
+              "value": "{{target_currency}}",
+              "description": "Currency to convert the budget into"
+            }
+          ]
+        },
+        "description": "Converts the entered travel budget amount from the base currency into the selected target currency."
+      }
+    },
+    {
+      "name": "3. Get historical exchange rate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test('Historical response contains date and rates', function () {",
+              "  pm.expect(data).to.have.property('date');",
+              "  pm.expect(data).to.have.property('rates');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.frankfurter.dev/v1/{{historical_date}}?from={{base_currency}}&to={{target_currency}}",
+          "protocol": "https",
+          "host": [
+            "api",
+            "frankfurter",
+            "dev"
+          ],
+          "path": [
+            "v1",
+            "{{historical_date}}"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "{{base_currency}}"
+            },
+            {
+              "key": "to",
+              "value": "{{target_currency}}"
+            }
+          ]
+        },
+        "description": "Retrieves the exchange rate for a selected historical date. Change historical_date in collection variables to test another date."
+      }
+    }
+  ]
+}
