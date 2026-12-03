@@ -9,7 +9,7 @@ Birzeit University · 1st Semester 2026/2027
 |---|---|---|
 | Hiba | 1220722 | Destination & Weather (REST Countries + Open-Meteo) |
 | Amal | 1221630 | Tourist Attractions + Map (OpenTripMap) |
-| Dalia | 1221592 | Budget & Currency + Dashboard (Frankfurter) |
+| Dalia | 1221592 | Budget & Currency + media + Dashboard (Frankfurter) |
 
 ## Description
 
@@ -64,15 +64,20 @@ Leaflet loads from a CDN, so there is no package installation step.
 
 ```text
 assignment1/
+├── index.html
 ├── student1-test.html
 ├── student3-test.html
 ├── css/
 │   ├── attractions.css
 │   └── destination.css
+|   └── dashboard.css
 ├── js/
+│   ├── apps.js
 │   ├── attractions.js
+│   ├── budget.js
 │   ├── config.js
 │   ├── destination.js
+│   ├── media.js
 │   ├── mockData.js
 │   └── weather.js
 ├── postman/
